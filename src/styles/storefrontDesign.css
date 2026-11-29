@@ -163,7 +163,7 @@ nav.dk > ul > li > a::after {
   padding: 0 8px;
   display: flex;
   flex-wrap: nowrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 22px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -365,7 +365,7 @@ nav.dk > ul > li > a::after {
 .card .add:hover {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
-  color: var(--accent-ink);
+  color: #fff;
 }
 
 .product-card-size-option {
@@ -3118,7 +3118,7 @@ footer a,
 
 .grocery-shelf .product-category-list {
   display: grid;
-  gap: 44px;
+  gap: 22px;
 }
 
 .grocery-shelf .product-category-row {
@@ -3131,7 +3131,7 @@ footer a,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 0px;
 }
 
 .grocery-shelf .product-category-title {
@@ -3394,7 +3394,7 @@ footer a,
 
 @media (max-width: 720px) {
   .grocery-shelf .product-category-list {
-    gap: 44px;
+    gap: 15px;
   }
 
   .grocery-shelf .product-category-title img {
@@ -3727,8 +3727,13 @@ footer a,
 }
 
 .combo-section .product-card-quantity-control {
-  border-color: var(--bb-primary-green);
-  background: var(--bb-primary-green);
+  border-color: #0B6B3A;
+  background: #0B6B3A;
+  color: #fff;
+}
+
+.combo-section .product-card-quantity-control > button {
+  color: #fff;
 }
 
 .combo-section .combo-add-button:hover:not(:disabled) {

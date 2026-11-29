@@ -53,6 +53,18 @@ function normalizeCollection(collection) {
   };
 }
 
+function compareCategories(a, b) {
+  const aHasPosition = Number.isFinite(a.position);
+  const bHasPosition = Number.isFinite(b.position);
+
+  if (aHasPosition && bHasPosition) {
+    return a.position - b.position || a.name.localeCompare(b.name);
+  }
+  if (aHasPosition) return -1;
+  if (bHasPosition) return 1;
+  return a.name.localeCompare(b.name);
+}
+
 export function getCategoryHierarchy() {
   return cachedRead('category-hierarchy', async () => {
     const [categoryNodes, subcategoryNodes] = await Promise.all([
@@ -69,12 +81,18 @@ export function getCategoryHierarchy() {
         );
       }
 
+      const positionValue = node.position?.value;
+      const position = positionValue?.trim() ? Number(positionValue) : null;
+      const imageUrl = node.image?.reference?.image?.url || collection.image?.url || '';
       const category = {
         ...normalizeCollection(collection),
+        imageUrl,
+        collectionImageUrl: collection.image?.url || '',
+        position: Number.isFinite(position) ? position : null,
         _id: node.id,
         metaobjectHandle: node.handle,
         collectionId: collection.id,
-        shopAllImageUrl: node.image?.reference?.image?.url || '',
+        shopAllImageUrl: imageUrl,
         subcategories: [],
       };
       categoriesById.set(node.id, category);
@@ -107,6 +125,8 @@ export function getCategoryHierarchy() {
         subcategoryImageUrl: imageUrl,
       });
     });
+
+    categories.sort(compareCategories);
 
     return {
       categories,

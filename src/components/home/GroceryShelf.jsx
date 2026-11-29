@@ -5,32 +5,30 @@ import ProductCard from '../ui/ProductCard.jsx';
 import Reveal from '../ui/Reveal.jsx';
 
 function getShelfCategoryRows(products, roots) {
-  const rows = [...roots]
-    .sort((a, b) => (a.title || a.name).localeCompare(b.title || b.name))
-    .map((category) => {
-      const subcategories = category.subcategories || [];
-      const handles = new Set([
-        category.handle,
-        category.slug,
-        ...subcategories.flatMap((subcategory) => [subcategory.handle, subcategory.slug]),
-      ].filter(Boolean));
-      const collectionIds = new Set([
-        category.collectionId,
-        category.id,
-        ...subcategories.flatMap((subcategory) => [subcategory.collectionId, subcategory.id]),
-      ].filter(Boolean));
+  const rows = roots.map((category) => {
+    const subcategories = category.subcategories || [];
+    const handles = new Set([
+      category.handle,
+      category.slug,
+      ...subcategories.flatMap((subcategory) => [subcategory.handle, subcategory.slug]),
+    ].filter(Boolean));
+    const collectionIds = new Set([
+      category.collectionId,
+      category.id,
+      ...subcategories.flatMap((subcategory) => [subcategory.collectionId, subcategory.id]),
+    ].filter(Boolean));
 
-      return {
-        id: category._id || category.id || category.slug,
-        title: category.title || category.name,
-        imageUrl: category.imageUrl || category.shopAllImageUrl || '',
-        to: `/collections/${category.slug || category.handle}`,
-        products: products.filter((product) => (
-          (product.collectionHandles || []).some((handle) => handles.has(handle))
-          || (product.collections || []).some((collection) => collectionIds.has(collection.id))
-        )),
-      };
-    })
+    return {
+      id: category._id || category.id || category.slug,
+      title: category.title || category.name,
+      imageUrl: category.imageUrl || category.shopAllImageUrl || '',
+      to: `/collections/${category.slug || category.handle}`,
+      products: products.filter((product) => (
+        (product.collectionHandles || []).some((handle) => handles.has(handle))
+        || (product.collections || []).some((collection) => collectionIds.has(collection.id))
+      )),
+    };
+  })
     .filter((category) => category.products.length > 0);
 
   if (rows.length === 0) {

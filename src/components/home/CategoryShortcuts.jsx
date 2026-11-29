@@ -4,13 +4,12 @@ import Reveal from '../ui/Reveal.jsx';
 
 export default function CategoryShortcuts() {
   const { roots } = useCatalog();
-  const sortedCollections = [...roots].sort((a, b) => a.title.localeCompare(b.title));
   const shortcuts = [
     { id: 'shop-all', label: 'Shop All', to: '/collections/all', shopAll: true },
-    ...sortedCollections.map((collection) => ({
+    ...roots.map((collection) => ({
       id: collection._id,
       label: collection.name,
-      imageUrl: collection.imageUrl,
+      imageUrl: collection.collectionImageUrl || collection.imageUrl,
       to: `/collections/${collection.slug}`,
     })),
   ];

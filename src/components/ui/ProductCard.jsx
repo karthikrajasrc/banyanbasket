@@ -21,9 +21,10 @@ export default function ProductCard({
   compactRail = false,
   comboCard = false,
 }) {
-  const { add, lines, setQty, loading: cartLoading, busy } = useCart();
+  const { add, lines, setQty, loading: cartLoading } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [adding, setAdding] = useState(false);
+  const [updatingQuantity, setUpdatingQuantity] = useState(false);
   const variants = getProductVariants(p);
   const [selectedVariantId, setSelectedVariantId] = useState(() => startingVariant(p).id);
   const variant = variants.find((item) => item.id === selectedVariantId) || startingVariant(p);
@@ -93,6 +94,16 @@ export default function ProductCard({
     }
   };
 
+  const handleQuantityChange = async (quantity) => {
+    if (updatingQuantity) return;
+    setUpdatingQuantity(true);
+    try {
+      await setQty(cartLine.key, quantity, variant.id);
+    } finally {
+      setUpdatingQuantity(false);
+    }
+  };
+
   return (
     <article className={`card${secondaryImage ? ' has-secondary-image' : ''}${groceryStyle ? ' grocery-product-card' : ''}${compactRail ? ' category-rail-card' : ''}${comboCard ? ' combo-product-card' : ''}`}>
       {subcategoryBadge && (
@@ -152,13 +163,13 @@ export default function ProductCard({
             className={`add product-card-quantity-control${compactAddButton ? ' grocery-add-button' : ''}${comboCard ? ' combo-add-button' : ''}`}
             role="group"
             aria-label={`${p.name}${variant.label ? `, ${variant.label}` : ''} quantity in cart`}
-            aria-busy={busy || cartLoading}
+            aria-busy={updatingQuantity || cartLoading}
           >
             <button
               type="button"
               aria-label={`Decrease ${p.name} quantity`}
-              disabled={cartLoading || busy}
-              onClick={() => setQty(cartLine.key, cartLine.qty - 1)}
+              disabled={cartLoading || updatingQuantity}
+              onClick={() => handleQuantityChange(cartLine.qty - 1)}
             >
               −
             </button>
@@ -166,8 +177,8 @@ export default function ProductCard({
             <button
               type="button"
               aria-label={`Increase ${p.name} quantity`}
-              disabled={!variant.availableForSale || cartLoading || busy}
-              onClick={() => setQty(cartLine.key, cartLine.qty + 1)}
+              disabled={!variant.availableForSale || cartLoading || updatingQuantity}
+              onClick={() => handleQuantityChange(cartLine.qty + 1)}
             >
               +
             </button>
@@ -194,7 +205,7 @@ export default function ProductCard({
                         <circle cx="18" cy="20" r="1.2" />
                       </svg>
                     )}
-                    {adding ? 'LOADING' : 'ADD'}
+                    {adding ? 'Adding' : 'ADD'}
                   </>
                 )
                 : comboCard

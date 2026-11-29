@@ -42,7 +42,7 @@ export default function DesktopNav() {
         </li>
         <li>
           <Link to="/collections/all">Shop by Category ▾</Link>
-          <div className="dd">
+          <div className="dd category-dropdown">
             <div className="cats">
               {roots.map((category) => (
                 <div key={category._id}>

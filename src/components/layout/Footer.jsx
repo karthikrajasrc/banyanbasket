@@ -81,6 +81,12 @@ export default function Footer() {
       .filter((policy) => policy.href)
     : [];
   const contactUrl = shopInfo?.contactInformation?.url;
+  const footerSubcategories = roots.flatMap((category) => (
+    category.subcategories.map((subcategory) => ({
+      label: subcategory.title,
+      to: `/collections/${category.handle}/${subcategory.handle}`,
+    }))
+  )).slice(0, 7);
   const paymentMethods = [...new Set([
     ...(shopInfo?.paymentSettings?.acceptedCardBrands || []),
     ...(shopInfo?.paymentSettings?.supportedDigitalWallets || []),
@@ -88,19 +94,6 @@ export default function Footer() {
     key: method,
     label: paymentLabels[method] || method.replace(/_/g, ' '),
   }));
-  const customerLinks = [
-    contactUrl && { label: 'Contact Us', href: contactUrl },
-    { label: 'Track Your Order', to: '/account' },
-    shopInfo?.shippingPolicy?.url && {
-      label: 'Shipping & Delivery',
-      href: shopInfo.shippingPolicy.url,
-    },
-    shopInfo?.refundPolicy?.url && {
-      label: 'Returns & Refunds',
-      href: shopInfo.refundPolicy.url,
-    },
-    contactUrl && { label: 'Order Support', href: contactUrl },
-  ].filter(Boolean);
 
   const renderLinks = (links) => (
     <ul className="footer-link-list">
@@ -148,7 +141,7 @@ export default function Footer() {
           <nav className="footer-column footer-links" aria-label="Shop">
             <h3>Shop</h3>
             {renderLinks([
-              ...roots.map((collection) => ({
+              ...roots.slice(0, 7).map((collection) => ({
                 label: collection.title,
                 to: `/collections/${collection.handle}`,
               })),
@@ -156,9 +149,9 @@ export default function Footer() {
             ])}
           </nav>
 
-          <nav className="footer-column footer-links" aria-label="Customer care">
-            <h3>Customer Care</h3>
-            {renderLinks(customerLinks)}
+          <nav className="footer-column footer-links" aria-label="Subcategories">
+            <h3>Subcategories</h3>
+            {renderLinks(footerSubcategories)}
           </nav>
 
           <nav className="footer-column footer-links" aria-label="About and policies">

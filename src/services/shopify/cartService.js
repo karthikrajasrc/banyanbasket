@@ -60,6 +60,12 @@ function assertNoUserErrors(payload) {
   }
 }
 
+function formatMutationCart(payload) {
+  assertNoUserErrors(payload);
+  if (!payload.cart) throw new Error('Shopify did not return the updated cart.');
+  return formatCart(payload.cart);
+}
+
 export async function getCart(cartId) {
   const data = await shopifyRequest(CART_QUERY, { id: cartId });
   return formatCart(data.cart);
@@ -67,26 +73,20 @@ export async function getCart(cartId) {
 
 export async function createCart(lines = []) {
   const data = await shopifyRequest(CREATE_CART_MUTATION, { lines });
-  const result = data.cartCreate;
-  assertNoUserErrors(result);
-  if (!result.cart) throw new Error('Shopify did not return a cart.');
-  return getCart(result.cart.id);
+  return formatMutationCart(data.cartCreate);
 }
 
 export async function addCartLines(cartId, lines) {
   const data = await shopifyRequest(ADD_CART_LINES_MUTATION, { cartId, lines });
-  assertNoUserErrors(data.cartLinesAdd);
-  return getCart(cartId);
+  return formatMutationCart(data.cartLinesAdd);
 }
 
 export async function updateCartLines(cartId, lines) {
   const data = await shopifyRequest(UPDATE_CART_LINES_MUTATION, { cartId, lines });
-  assertNoUserErrors(data.cartLinesUpdate);
-  return getCart(cartId);
+  return formatMutationCart(data.cartLinesUpdate);
 }
 
 export async function removeCartLines(cartId, lineIds) {
   const data = await shopifyRequest(REMOVE_CART_LINES_MUTATION, { cartId, lineIds });
-  assertNoUserErrors(data.cartLinesRemove);
-  return getCart(cartId);
+  return formatMutationCart(data.cartLinesRemove);
 }

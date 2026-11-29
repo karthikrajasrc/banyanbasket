@@ -21,9 +21,9 @@ export default function CartDrawer({ open, onClose }) {
               <b>{p.name}</b>
               {variant.label && <small className="cart-size-label">{variant.label}</small>}
               <div className="q">
-                <button disabled={busy || loading} onClick={() => setQty(key, qty - 1)} aria-label="Decrease quantity">−</button>
+                <button disabled={busy || loading} onClick={() => setQty(key, qty - 1, variant.id)} aria-label="Decrease quantity">−</button>
                 <span>{qty}</span>
-                <button disabled={busy || loading} onClick={() => setQty(key, qty + 1)} aria-label="Increase quantity">+</button>
+                <button disabled={busy || loading} onClick={() => setQty(key, qty + 1, variant.id)} aria-label="Increase quantity">+</button>
               </div>
             </div>
             <b>{money(variant.price * qty, variant.currencyCode)}</b>

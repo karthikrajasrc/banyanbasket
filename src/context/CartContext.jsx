@@ -106,13 +106,18 @@ export function CartProvider({ children }) {
     });
   }, [commitCart, loading, notify, runOperation]);
 
-  const setQty = useCallback((lineId, quantity) => {
+  const setQty = useCallback((lineId, quantity, merchandiseId) => {
     runOperation(async () => {
       const current = cartRef.current;
       if (!current) return;
+      const line = current.lines.find((item) => item.key === lineId)
+        || (merchandiseId
+          ? current.lines.find((item) => item.variant.id === merchandiseId)
+          : null);
+      if (!line) throw new Error('This item is no longer in your cart. Please refresh the cart and try again.');
       const nextCart = quantity < 1
-        ? await removeCartLines(current.id, [lineId])
-        : await updateCartLines(current.id, [{ id: lineId, quantity }]);
+        ? await removeCartLines(current.id, [line.key])
+        : await updateCartLines(current.id, [{ id: line.key, quantity }]);
       commitCart(nextCart);
     });
   }, [commitCart, runOperation]);

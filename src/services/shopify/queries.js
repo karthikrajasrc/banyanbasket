@@ -92,6 +92,7 @@ export const CATEGORY_METAOBJECTS_QUERY = `
         node {
           id
           handle
+          position: field(key: "position") { value }
           collection: field(key: "category_collection") {
             reference {
               ... on Collection {
@@ -196,41 +197,37 @@ export const SEARCH_PRODUCTS_QUERY = `
   }
 `;
 
-export const CART_QUERY = `
-  query Cart($id: ID!) @inContext(country: US) {
-    cart(id: $id) {
-      id
-      checkoutUrl
-      totalQuantity
-      cost {
-        subtotalAmount { amount currencyCode }
-        totalAmount { amount currencyCode }
-      }
-      lines(first: 100) {
-        edges {
-          node {
+const CART_FIELDS = `
+  id
+  checkoutUrl
+  totalQuantity
+  cost {
+    subtotalAmount { amount currencyCode }
+    totalAmount { amount currencyCode }
+  }
+  lines(first: 100) {
+    edges {
+      node {
+        id
+        quantity
+        merchandise {
+          ... on ProductVariant {
             id
-            quantity
-            merchandise {
-              ... on ProductVariant {
-                id
-                title
-                availableForSale
-                price { amount currencyCode }
-                compareAtPrice { amount currencyCode }
-                image {
-                  url(transform: { maxWidth: 500, preferredContentType: WEBP })
-                  altText
-                }
-                product {
-                  id
-                  handle
-                  title
-                  featuredImage {
-                    url(transform: { maxWidth: 500, preferredContentType: WEBP })
-                    altText
-                  }
-                }
+            title
+            availableForSale
+            price { amount currencyCode }
+            compareAtPrice { amount currencyCode }
+            image {
+              url(transform: { maxWidth: 500, preferredContentType: WEBP })
+              altText
+            }
+            product {
+              id
+              handle
+              title
+              featuredImage {
+                url(transform: { maxWidth: 500, preferredContentType: WEBP })
+                altText
               }
             }
           }
@@ -240,10 +237,20 @@ export const CART_QUERY = `
   }
 `;
 
+export const CART_QUERY = `
+  query Cart($id: ID!) @inContext(country: US) {
+    cart(id: $id) {
+      ${CART_FIELDS}
+    }
+  }
+`;
+
 export const CREATE_CART_MUTATION = `
   mutation CreateCart($lines: [CartLineInput!]) @inContext(country: US) {
     cartCreate(input: { lines: $lines, buyerIdentity: { countryCode: US } }) {
-      cart { id checkoutUrl }
+      cart {
+        ${CART_FIELDS}
+      }
       userErrors { field message }
     }
   }
@@ -252,7 +259,9 @@ export const CREATE_CART_MUTATION = `
 export const ADD_CART_LINES_MUTATION = `
   mutation AddCartLines($cartId: ID!, $lines: [CartLineInput!]!) {
     cartLinesAdd(cartId: $cartId, lines: $lines) {
-      cart { id }
+      cart {
+        ${CART_FIELDS}
+      }
       userErrors { field message }
     }
   }
@@ -261,7 +270,9 @@ export const ADD_CART_LINES_MUTATION = `
 export const UPDATE_CART_LINES_MUTATION = `
   mutation UpdateCartLines($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
     cartLinesUpdate(cartId: $cartId, lines: $lines) {
-      cart { id }
+      cart {
+        ${CART_FIELDS}
+      }
       userErrors { field message }
     }
   }
@@ -270,7 +281,9 @@ export const UPDATE_CART_LINES_MUTATION = `
 export const REMOVE_CART_LINES_MUTATION = `
   mutation RemoveCartLines($cartId: ID!, $lineIds: [ID!]!) {
     cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
-      cart { id }
+      cart {
+        ${CART_FIELDS}
+      }
       userErrors { field message }
     }
   }
