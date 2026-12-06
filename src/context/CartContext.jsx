@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import {
   addCartLines,
   createCart,
+  getShopifyCheckoutUrl,
   getCart,
   removeCartLines,
   updateCartLines,
@@ -129,9 +130,7 @@ export function CartProvider({ children }) {
       const refreshedCart = await getCart(current.id);
       if (!refreshedCart) throw new Error('Your Shopify cart is no longer available. Please add your items again.');
       commitCart(refreshedCart);
-      const checkoutUrl = new URL(refreshedCart.checkoutUrl);
-      if (checkoutUrl.protocol !== 'https:') throw new Error('Shopify returned an invalid checkout URL.');
-      window.location.assign(refreshedCart.checkoutUrl);
+      window.location.assign(getShopifyCheckoutUrl(refreshedCart.checkoutUrl));
     });
   }, [commitCart, runOperation]);
 

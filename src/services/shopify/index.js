@@ -11,4 +11,4 @@ export {
   removeCartLines,
   updateCartLines,
 } from './cartService.js';
-export { getShopifyConfigurationError } from './shopifyClient.js';
+export { getShopifyCheckoutUrl, getShopifyConfigurationError } from './shopifyClient.js';

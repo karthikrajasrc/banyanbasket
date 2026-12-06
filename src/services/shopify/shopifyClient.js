@@ -2,8 +2,19 @@ const storeDomain = (import.meta.env.VITE_SHOPIFY_STORE_DOMAIN || '')
   .trim()
   .replace(/^https?:\/\//i, '')
   .replace(/\/+$/, '');
+const checkoutDomain = (import.meta.env.VITE_SHOPIFY_CHECKOUT_DOMAIN || 'checkout.banyanbasket.com')
+  .trim()
+  .replace(/^https?:\/\//i, '')
+  .replace(/\/+$/, '');
 const storefrontAccessToken = (import.meta.env.VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN || '').trim();
 const apiVersion = (import.meta.env.VITE_SHOPIFY_API_VERSION || '2026-10').trim();
+
+export function getShopifyCheckoutUrl(value) {
+  const url = new URL(value);
+  if (url.protocol !== 'https:') throw new Error('Shopify returned an invalid checkout URL.');
+  url.host = checkoutDomain;
+  return url.toString();
+}
 
 export function getShopifyConfigurationError() {
   const missing = [];
