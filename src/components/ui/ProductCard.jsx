@@ -26,7 +26,11 @@ export default function ProductCard({
   const [adding, setAdding] = useState(false);
   const [updatingQuantity, setUpdatingQuantity] = useState(false);
   const variants = getProductVariants(p);
-  const [selectedVariantId, setSelectedVariantId] = useState(() => startingVariant(p).id);
+  const [selection, setSelection] = useState(null);
+  const productKey = p.id || p.handle || p._id;
+  const selectedVariantId = selection?.productKey === productKey
+    ? selection.variantId
+    : startingVariant(p).id;
   const variant = variants.find((item) => item.id === selectedVariantId) || startingVariant(p);
   const variantCartLines = lines.filter((line) => line.variant.id === variant.id);
   const cartQuantity = variantCartLines.reduce((quantity, line) => quantity + line.qty, 0);
@@ -140,14 +144,18 @@ export default function ProductCard({
             <div className="product-card-size-options">
               {variants.map((item) => (
                 <button
-                  className={`product-card-size-option${item.id === variant.id ? ' selected' : ''}`}
+                  className={`product-card-size-option${item.id === variant.id ? ' selected' : ''}${item.availableForSale === false ? ' unavailable' : ''}`}
                   key={item.id}
                   type="button"
                   aria-pressed={item.id === variant.id}
-                  disabled={!item.availableForSale}
-                  onClick={() => setSelectedVariantId(item.id)}
+                  aria-label={`${item.label}${item.availableForSale === false ? ', sold out' : ''}`}
+                  title={item.availableForSale === false ? 'Sold out' : undefined}
+                  onClick={() => setSelection({ productKey, variantId: item.id })}
                 >
                   {item.label}
+                  {item.availableForSale === false && (
+                    <span className="product-card-size-unavailable">Sold out</span>
+                  )}
                 </button>
               ))}
             </div>

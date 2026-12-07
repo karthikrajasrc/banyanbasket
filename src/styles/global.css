@@ -597,7 +597,9 @@ footer a,.fg p{color:#d7c6ae}
 .product-card-size-picker{display:grid;gap:5px;margin:4px 0}
 .product-card-size-label{color:var(--mut);font-size:11px;line-height:1.2}
 .product-card-size-options{display:flex;flex-wrap:wrap;gap:6px}
-.product-card-size-option{min-height:28px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:11px;font-weight:700;line-height:1.2;transition:background .2s,border-color .2s,color .2s}
+.product-card-size-option{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:11px;font-weight:700;line-height:1.2;transition:background .2s,border-color .2s,color .2s}
+.product-card-size-option.unavailable{opacity:.68}
+.product-card-size-unavailable{font-size:9px;font-weight:500;white-space:nowrap}
 .product-card-size-option:hover,.product-card-size-option.selected{border-color:var(--g);background:var(--g);color:var(--on)}
 .product-card-size-option:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .cart-size-label{margin:3px 0 6px}
